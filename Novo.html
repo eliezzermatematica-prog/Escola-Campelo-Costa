@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Bank - Sistema de Pontos</title>
+<meta name="theme-color" content="#1f4aa8">
+<link rel="manifest" href="data:application/manifest+json,{
+  &quot;name&quot;: &quot;Student Bank&quot;,
+  &quot;short_name&quot;: &quot;SBank&quot;,
+  &quot;description&quot;: &quot;Sistema de gestão de pontos escolares&quot;,
+  &quot;start_url&quot;: &quot;.&quot;,
+  &quot;display&quot;: &quot;standalone&quot;,
+  &quot;background_color&quot;: &quot;#1f4aa8&quot;,
+  &quot;theme_color&quot;: &quot;#1f4aa8&quot;,
+  &quot;icons&quot;: [
+    {
+      &quot;src&quot;: &quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231f4aa8'/%3E%3Ccircle cx='50' cy='35' r='20' fill='%23ffd84d'/%3E%3Crect x='30' y='60' width='40' height='30' fill='white'/%3E%3Ctext x='50' y='85' font-size='30' text-anchor='middle' fill='%231f4aa8' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E&quot;,
+      &quot;sizes&quot;: &quot;192x192&quot;,
+      &quot;type&quot;: &quot;image/svg+xml&quot;
+    },
+    {
+      &quot;src&quot;: &quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231f4aa8'/%3E%3Ccircle cx='50' cy='35' r='20' fill='%23ffd84d'/%3E%3Crect x='30' y='60' width='40' height='30' fill='white'/%3E%3Ctext x='50' y='85' font-size='30' text-anchor='middle' fill='%231f4aa8' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E&quot;,
+      &quot;sizes&quot;: &quot;512x512&quot;,
+      &quot;type&quot;: &quot;image/svg+xml&quot;
+    }
+  ]
+}">
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  margin: 0;
+  background: #e9eef4;
+  min-height: 100vh;
+}
+
+/* LOGIN */
+.login {
+  max-width: 400px;
+  margin: 100px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border: 2px solid #1f4aa8;
+  border-radius: 5px;
+  background-color: #f0f8ff;
+  color: #1f4aa8;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #ffd84d;
+  box-shadow: 0 0 5px #ffd84d;
+}
+
+button {
+  padding: 10px 16px;
+  margin-top: 8px;
+  cursor: pointer;
+  background-color: #1f4aa8;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+button:hover {
+  background-color: #2c5fb8;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* TOPO */
+.topo {
+  background: #1f4aa8;
+  color: white;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.topo-esquerda {
+  display: flex;
+  flex-direction: column;
+}
+
+.topo-esquerda div:first-child {
+  font-size: 1.2rem;
+  margin-bottom: 5px;
+}
+
+.nome-escola {
+  font-size: 2.5rem;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+/* PROFESSOR */
+.professor {
+  max-width: 1200px;
+  margin: 30px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.professor input, .professor select {
+  border: 2px solid #1f4aa8;
+  border-radius: 5px;
+  background-color: #f0f8ff;
+  color: #1f4aa8;
+  font-weight: bold;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  overflow-x: auto;
+  display: block;
+}
+
+th, td {
+  border-bottom: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+  min-width: 100px;
+}
+
+th {
+  background: #1f4aa8;
+  color: white;
+}
+
+/* ALUNO */
+.dashboard {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  flex-wrap: wrap;
+}
+
+.perfil {
+  background: #1f4aa8;
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 280px;
+  text-align: center;
+  position: relative;
+}
+
+.foto-container {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 15px;
+  cursor: pointer;
+}
+
+.perfil img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 3px solid white;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  background: #fff;
+  transition: all 0.3s;
+}
+
+.foto-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0,0,0,0.7);
+  border-radius: 0 0 12px 12px;
+  padding: 8px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  cursor: pointer;
+  font-size: 12px;
+  color: white;
+}
+
+.foto-container:hover .foto-overlay {
+  opacity: 1;
+}
+
+.foto-container:hover img {
+  opacity: 0.9;
+}
+
+.foto-upload-input {
+  display: none;
+}
+
+.btn-editar-foto {
+  margin-top: 10px;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-editar-foto:hover {
+  background: rgba(255,255,255,0.4);
+  transform: none;
+  box-shadow: none;
+}
+
+.saldoArea {
+  flex: 1;
+  background: #2c5fb8;
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  min-width: 300px;
+}
+
+.saldoPrincipal h1 {
+  font-size: 70px;
+  color: #ffd84d;
+}
+
+.creditos {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.ganhos, .usados, .ranking {
+  flex: 1;
+  min-width: 150px;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.ganhos { background: #2ecc71; }
+.usados { background: #e74c3c; }
+.ranking { background: #f39c12; color: white; }
+
+.ranking h2 {
+  font-size: 40px;
+  margin: 10px 0;
+}
+
+.historico {
+  background: white;
+  margin: 20px;
+  padding: 20px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+/* AUTO-SAVE INDICATOR */
+.auto-save-indicator {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #2c5fb8;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1000;
+  transition: all 0.3s;
+}
+
+.auto-save-indicator.saving { background: #f39c12; }
+.auto-save-indicator.saved { background: #2ecc71; }
+.auto-save-indicator.offline { background: #95a5a6; }
+
+.save-dot {
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* MODAIS */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 2000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* MODAL EDITAR FOTO */
+.foto-preview-container {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.foto-preview {
+  width: 150px;
+  height: 150px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 3px solid #1f4aa8;
+  margin-bottom: 15px;
+}
+
+/* CARDS PARA ALIMENTAÇÃO RÁPIDA */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.quick-card {
+  background: linear-gradient(135deg, #1f4aa8, #2c5fb8);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.quick-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.quick-card h3 {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+/* RELATÓRIOS */
+.relatorios {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 10px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.stat-item {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1f4aa8;
+}
+
+/* INSTALL BUTTON */
+.install-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: #27ae60;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 30px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  z-index: 1000;
+  display: none;
+  animation: pulse 2s infinite;
+}
+
+.install-btn.show {
+  display: block;
+}
+
+/* EDITAR FOTO NA LISTA */
+.foto-edit-btn {
+  background: #3498db;
+  padding: 4px 8px;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 768px) {
+  .nome-escola { font-size: 1.8rem; }
+  .dashboard { flex-direction: column; }
+  .perfil { width: 100%; }
+  .saldoPrincipal h1 { font-size: 50px; }
+  .creditos { flex-direction: column; }
+  table { font-size: 14px; }
+  th, td { padding: 4px; }
+}
+
+/* UTILITÁRIOS */
+.success { color: #2ecc71; }
+.error { color: #e74c3c; }
+.warning { color: #f39c12; }
+</style>
+
+</head>
+<body>
+
+<!-- BOTÃO DE INSTALAÇÃO -->
+<button id="installButton" class="install-btn">📱 Instalar Aplicativo</button>
+
+<!-- INDICADOR AUTO-SAVE -->
+<div id="autoSaveIndicator" class="auto-save-indicator">
+  <span class="save-dot"></span>
+  <span id="autoSaveText">Auto-saving...</span>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="login">
+  <h2>🔐 Login</h2>
+  <input id="usuario" placeholder="Usuário">
+  <input id="senha" type="password" placeholder="Senha">
+  <button onclick="entrar()">Entrar</button>
+</div>
+
+<!-- PAINEL PROFESSOR -->
+<div id="painelProfessor" class="professor" style="display:none">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 20px;">
+    <h2>👨‍🏫 Painel do Professor</h2>
+    <div>
+      <button onclick="abrirModal('modalAluno')" style="background-color: #27ae60;">➕ Novo Aluno</button>
+      <button onclick="abrirModal('modalMovimento')" style="background-color: #f39c12;">💰 Novo Movimento</button>
+      <button onclick="abrirModal('modalImportar')" style="background-color: #8e44ad;">📂 Importar</button>
+      <button onclick="exportarJSON()" style="background-color: #2ecc71;">💾 Backup</button>
+      <button onclick="limparStorage()" style="background-color: #e74c3c;">🗑️ Limpar</button>
+    </div>
+  </div>
+
+  <!-- AÇÕES RÁPIDAS -->
+  <div class="quick-actions">
+    <div class="quick-card" onclick="abrirModal('modalAluno')">
+      <h3>➕</h3>
+      <p>Cadastrar Aluno</p>
+    </div>
+    <div class="quick-card" onclick="abrirModal('modalMovimento')">
+      <h3>💰</h3>
+      <p>Registrar Movimento</p>
+    </div>
+    <div class="quick-card" onclick="exportarRelatorio()">
+      <h3>📊</h3>
+      <p>Relatório Geral</p>
+    </div>
+    <div class="quick-card" onclick="recarregarLista()">
+      <h3>🔄</h3>
+      <p>Atualizar Lista</p>
+    </div>
+  </div>
+
+  <!-- LISTA DE ALUNOS -->
+  <h3>📋 Lista de Alunos</h3>
+  <div style="overflow-x: auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Foto</th>
+          <th>Nome</th>
+          <th>Login</th>
+          <th>Senha</th>
+          <th>Turma</th>
+          <th>Saldo</th>
+          <th>Extrato</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="listaAlunos"></tbody>
+    </table>
+  </div>
+
+  <!-- RELATÓRIOS -->
+  <div class="relatorios">
+    <h3>📊 Estatísticas Gerais</h3>
+    <div class="stats-grid" id="estatisticas">
+      <div class="stat-item">
+        <div>Total Alunos</div>
+        <div class="stat-value" id="totalAlunos">0</div>
+      </div>
+      <div class="stat-item">
+        <div>Total Turmas</div>
+        <div class="stat-value" id="totalTurmas">0</div>
+      </div>
+      <div class="stat-item">
+        <div>Saldo Total</div>
+        <div class="stat-value" id="saldoTotal">0</div>
+      </div>
+      <div class="stat-item">
+        <div>Média por Aluno</div>
+        <div class="stat-value" id="mediaSaldo">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAINEL ALUNO -->
+<div id="alunoPainel" style="display:none">
+  <header class="topo">
+    <div class="topo-esquerda">
+      <div>🎓 BANCO DE PONTOS ESCOLARES</div>
+      <div class="nome-escola">ESCOLA CAMPELO COSTA</div>
+    </div>
+    <button onclick="logout()">Sair</button>
+  </header>
+
+  <div class="dashboard">
+    <div class="perfil">
+      <div class="foto-container" onclick="abrirModalEditarFotoAluno()">
+        <img id="fotoView">
+        <div class="foto-overlay">
+          📸 Clique para editar
+        </div>
+      </div>
+      <h2 id="nomeView"></h2>
+      <p>Turma: <span id="turmaView"></span></p>
+      <button class="btn-editar-foto" onclick="abrirModalEditarFotoAluno()">✏️ Editar Foto</button>
+    </div>
+
+    <div class="saldoArea">
+      <div class="saldoPrincipal">
+        <h3>Seu Saldo de Pontos</h3>
+        <h1 id="saldoView"></h1>
+      </div>
+
+      <div class="creditos">
+        <div class="ganhos">
+          <h3>Créditos Ganhos</h3>
+          <h2 id="creditosGanhos"></h2>
+        </div>
+        <div class="usados">
+          <h3>Créditos Usados</h3>
+          <h2 id="creditosUsados"></h2>
+        </div>
+        <div class="ranking">
+          <h3>Ranking na Turma</h3>
+          <h2 id="posicaoRanking">#</h2>
+          <p id="totalAlunosTurma">de <span>0</span> alunos</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="historico">
+    <h3>📜 Histórico de Pontos</h3>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Valor</th>
+            <th>Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="extratoView"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CADASTRO ALUNO -->
+<div id="modalAluno" class="modal">
+  <div class="modal-content">
+    <h3>📝 Cadastrar Aluno</h3>
+    <input id="nomeAluno" placeholder="Nome completo">
+    <input id="loginAluno" placeholder="Login">
+    <input id="senhaAluno" type="password" placeholder="Senha">
+    <input id="turmaAluno" placeholder="Turma">
+    <input id="saldoInicial" type="number" placeholder="Saldo inicial" value="0">
+    <input type="file" id="fotoAluno" accept="image/*">
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+      <button onclick="cadastrarAluno()" style="flex: 1;">Cadastrar</button>
+      <button onclick="fecharModal('modalAluno')" style="flex: 1; background-color: #95a5a6;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MOVIMENTO -->
+<div id="modalMovimento" class="modal">
+  <div class="modal-content">
+    <h3>💰 Registrar Movimento</h3>
+    <input id="loginMov" placeholder="Login do aluno">
+    <select id="tipoMov">
+      <option value="credito">Crédito (+)</option>
+      <option value="debito">Débito (-)</option>
+    </select>
+    <input id="descricaoMov" placeholder="Descrição">
+    <input id="valorMov" type="number" placeholder="Valor">
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+      <button onclick="registrarMov()" style="flex: 1;">Registrar</button>
+      <button onclick="fecharModal('modalMovimento')" style="flex: 1; background-color: #95a5a6;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTAR -->
+<div id="modalImportar" class="modal">
+  <div class="modal-content">
+    <h3>📂 Importar Dados</h3>
+    <p>Selecione um arquivo JSON com os dados dos alunos:</p>
+    <input type="file" id="arquivoImportar" accept=".json">
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+      <button onclick="importarDados()" style="flex: 1;">Importar</button>
+      <button onclick="fecharModal('modalImportar')" style="flex: 1; background-color: #95a5a6;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR FOTO (Aluno) -->
+<div id="modalEditarFoto" class="modal">
+  <div class="modal-content">
+    <h3>📸 Editar Foto</h3>
+    <div class="foto-preview-container">
+      <img id="fotoPreviewEdit" class="foto-preview" src="">
+    </div>
+    <input type="file" id="uploadFotoEdit" accept="image/*" onchange="previewNovaFoto()">
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+      <button onclick="salvarNovaFoto()" style="flex: 1; background-color: #27ae60;">Salvar</button>
+      <button onclick="fecharModal('modalEditarFoto')" style="flex: 1; background-color: #95a5a6;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR FOTO PROFESSOR -->
+<div id="modalEditarFotoProf" class="modal">
+  <div class="modal-content">
+    <h3>📸 Editar Foto do Aluno</h3>
+    <p id="alunoNomeEdit"></p>
+    <div class="foto-preview-container">
+      <img id="fotoPreviewProf" class="foto-preview" src="">
+    </div>
+    <input type="file" id="uploadFotoProf" accept="image/*" onchange="previewFotoProf()">
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+      <button onclick="salvarFotoProf()" style="flex: 1; background-color: #27ae60;">Salvar</button>
+      <button onclick="fecharModal('modalEditarFotoProf')" style="flex: 1; background-color: #95a5a6;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== CONFIGURAÇÃO PWA ==========
+let deferredPrompt;
+const installButton = document.getElementById('installButton');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installButton.classList.add('show');
+});
+
+installButton.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  console.log(`User response to the install prompt: ${outcome}`);
+  deferredPrompt = null;
+  installButton.classList.remove('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  console.log('PWA was installed');
+  installButton.classList.remove('show');
+});
+
+window.addEventListener('online', () => {
+  document.getElementById('autoSaveIndicator').classList.remove('offline');
+  showAutoSaveStatus('saved');
+});
+
+window.addEventListener('offline', () => {
+  document.getElementById('autoSaveIndicator').classList.add('offline');
+  document.getElementById('autoSaveText').textContent = 'Offline - Salvando local';
+});
+
+// ========== AUTO-SAVE ==========
+let autoSaveTimeout;
+let autoSaveIndicator = document.getElementById('autoSaveIndicator');
+let autoSaveText = document.getElementById('autoSaveText');
+
+function showAutoSaveStatus(status) {
+  if (!autoSaveIndicator || !autoSaveText) return;
+  
+  autoSaveIndicator.classList.remove('saving', 'saved', 'offline');
+  
+  if (navigator.onLine === false) {
+    autoSaveIndicator.classList.add('offline');
+    autoSaveText.textContent = 'Offline';
+    return;
+  }
+  
+  if (status === 'saving') {
+    autoSaveIndicator.classList.add('saving');
+    autoSaveText.textContent = 'Salvando...';
+  } else if (status === 'saved') {
+    autoSaveIndicator.classList.add('saved');
+    autoSaveText.textContent = 'Salvo automaticamente';
+    setTimeout(() => {
+      if (!autoSaveIndicator.classList.contains('offline')) {
+        autoSaveIndicator.classList.remove('saving', 'saved');
+        autoSaveText.textContent = 'Auto-saving...';
+      }
+    }, 2000);
+  }
+}
+
+function autoSave() {
+  showAutoSaveStatus('saving');
+  localStorage.setItem("alunos", JSON.stringify(alunos));
+  localStorage.setItem("last_save", new Date().toISOString());
+  localStorage.setItem("total_alunos", alunos.length);
+  showAutoSaveStatus('saved');
+  if (document.getElementById('painelProfessor').style.display === 'block') {
+    atualizarEstatisticas();
+  }
+}
+
+function scheduleAutoSave() {
+  clearTimeout(autoSaveTimeout);
+  autoSaveTimeout = setTimeout(autoSave, 500);
+}
+
+// ========== DADOS INICIAIS ==========
+let alunos = [];
+let alunoAtual = null;
+
+function carregarDados() {
+  try {
+    const saved = localStorage.getItem("alunos");
+    alunos = saved ? JSON.parse(saved) : [];
+    
+    if (alunos.length === 0) {
+      alunos = [
+        {
+          nome: "João Silva",
+          login: "joao",
+          senha: "123",
+          turma: "3A",
+          foto: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%231f4aa8'/%3E%3Ccircle cx='35' cy='35' r='5' fill='white'/%3E%3Ccircle cx='65' cy='35' r='5' fill='white'/%3E%3Cpath d='M30 60 Q50 75 70 60' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E",
+          saldo: 150,
+          extrato: [
+            { descricao: "Participação em aula", valor: 50, data: new Date().toISOString() },
+            { descricao: "Compra na cantina", valor: -20, data: new Date().toISOString() }
+          ]
+        },
+        {
+          nome: "Maria Oliveira",
+          login: "maria",
+          senha: "123",
+          turma: "3A",
+          foto: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23e74c3c'/%3E%3Ccircle cx='35' cy='35' r='5' fill='white'/%3E%3Ccircle cx='65' cy='35' r='5' fill='white'/%3E%3Cpath d='M30 60 Q50 75 70 60' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E",
+          saldo: 250,
+          extrato: [
+            { descricao: "Trabalho em grupo", valor: 100, data: new Date().toISOString() },
+            { descricao: "Livro", valor: -30, data: new Date().toISOString() }
+          ]
+        }
+      ];
+      autoSave();
+    }
+  } catch (e) {
+    console.error('Erro ao carregar dados:', e);
+    alunos = [];
+  }
+}
+
+carregarDados();
+
+let admin = {usuario: "professor", senha: "1234"};
+
+// ========== FUNÇÕES DO MODAL ==========
+function abrirModal(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+
+function fecharModal(id) {
+  document.getElementById(id).style.display = 'none';
+  if (id === 'modalAluno') {
+    document.getElementById('nomeAluno').value = '';
+    document.getElementById('loginAluno').value = '';
+    document.getElementById('senhaAluno').value = '';
+    document.getElementById('turmaAluno').value = '';
+    document.getElementById('saldoInicial').value = '0';
+    document.getElementById('fotoAluno').value = '';
+  } else if (id === 'modalMovimento') {
+    document.getElementById('loginMov').value = '';
+    document.getElementById('descricaoMov').value = '';
+    document.getElementById('valorMov').value = '';
+  } else if (id === 'modalEditarFoto') {
+    document.getElementById('uploadFotoEdit').value = '';
+  } else if (id === 'modalEditarFotoProf') {
+    document.getElementById('uploadFotoProf').value = '';
+  }
+}
+
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal')) {
+    event.target.style.display = 'none';
+  }
+};
+
+// ========== FUNÇÕES DE FOTO EDITÁVEL ==========
+let alunoEditandoFoto = null;
+
+function abrirModalEditarFotoAluno() {
+  if (alunoAtual) {
+    alunoEditandoFoto = alunoAtual;
+    document.getElementById('fotoPreviewEdit').src = alunoAtual.foto;
+    abrirModal('modalEditarFoto');
+  }
+}
+
+function abrirModalEditarFotoProf(index) {
+  alunoEditandoFoto = alunos[index];
+  document.getElementById('alunoNomeEdit').innerHTML = `<strong>${alunos[index].nome}</strong>`;
+  document.getElementById('fotoPreviewProf').src = alunos[index].foto;
+  abrirModal('modalEditarFotoProf');
+}
+
+function previewNovaFoto() {
+  const file = document.getElementById('uploadFotoEdit').files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('fotoPreviewEdit').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function previewFotoProf() {
+  const file = document.getElementById('uploadFotoProf').files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('fotoPreviewProf').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function salvarNovaFoto() {
+  const file = document.getElementById('uploadFotoEdit').files[0];
+  if (file && alunoEditandoFoto) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      alunoEditandoFoto.foto = e.target.result;
+      scheduleAutoSave();
+      
+      if (document.getElementById('alunoPainel').style.display === 'block' && alunoAtual && alunoAtual.login === alunoEditandoFoto.login) {
+        document.getElementById('fotoView').src = alunoEditandoFoto.foto;
+      }
+      
+      fecharModal('modalEditarFoto');
+      alert('Foto atualizada com sucesso!');
+      
+      if (document.getElementById('painelProfessor').style.display === 'block') {
+        listarAlunos();
+      }
+    };
+    reader.readAsDataURL(file);
+  } else {
+    alert('Selecione uma foto primeiro!');
+  }
+}
+
+function salvarFotoProf() {
+  const file = document.getElementById('uploadFotoProf').files[0];
+  if (file && alunoEditandoFoto) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      alunoEditandoFoto.foto = e.target.result;
+      scheduleAutoSave();
+      fecharModal('modalEditarFotoProf');
+      alert('Foto atualizada com sucesso!');
+      listarAlunos();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    alert('Selecione uma foto primeiro!');
+  }
+}
+
+// ========== FUNÇÕES PRINCIPAIS ==========
+function cadastrarAluno() {
+  let nome = document.getElementById('nomeAluno').value;
+  let login = document.getElementById('loginAluno').value;
+  let senha = document.getElementById('senhaAluno').value;
+  let turma = document.getElementById('turmaAluno').value;
+  let saldo = parseInt(document.getElementById('saldoInicial').value) || 0;
+  let file = document.getElementById('fotoAluno').files[0];
+
+  if (!nome || !login || !senha || !turma) {
+    alert('Preencha todos os campos obrigatórios!');
+    return;
+  }
+
+  if (alunos.some(a => a.login === login)) {
+    alert('Login já existe!');
+    return;
+  }
+
+  if (file) {
+    let reader = new FileReader();
+    reader.onload = function(e) {
+      let aluno = {
+        nome, login, senha, turma,
+        foto: e.target.result,
+        saldo, extrato: []
+      };
+      alunos.push(aluno);
+      scheduleAutoSave();
+      listarAlunos();
+      fecharModal('modalAluno');
+      alert('Aluno cadastrado com sucesso!');
+    };
+    reader.readAsDataURL(file);
+  } else {
+    let aluno = {
+      nome, login, senha, turma,
+      foto: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23999'/%3E%3Ccircle cx='35' cy='35' r='5' fill='white'/%3E%3Ccircle cx='65' cy='35' r='5' fill='white'/%3E%3Cpath d='M30 60 Q50 75 70 60' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E",
+      saldo, extrato: []
+    };
+    alunos.push(aluno);
+    scheduleAutoSave();
+    listarAlunos();
+    fecharModal('modalAluno');
+    alert('Aluno cadastrado com sucesso!');
+  }
+}
+
+function registrarMov() {
+  let login = document.getElementById('loginMov').value;
+  let tipo = document.getElementById('tipoMov').value;
+  let desc = document.getElementById('descricaoMov').value;
+  let valor = parseFloat(document.getElementById('valorMov').value) || 0;
+
+  if (!login || !desc || valor <= 0) {
+    alert('Preencha todos os campos corretamente!');
+    return;
+  }
+
+  let aluno = alunos.find(a => a.login == login);
+
+  if (aluno) {
+    let valorFinal = tipo == "credito" ? valor : -valor;
+    aluno.saldo += valorFinal;
+    if (!aluno.extrato) aluno.extrato = [];
+    aluno.extrato.push({
+      descricao: desc,
+      valor: valorFinal,
+      data: new Date().toISOString()
+    });
+
+    scheduleAutoSave();
+    listarAlunos();
+    fecharModal('modalMovimento');
+    alert('Movimento registrado com sucesso!');
+  } else {
+    alert('Aluno não encontrado!');
+  }
+}
+
+function salvarEdicao(i) {
+  alunos[i].nome = document.getElementById("nome" + i).value;
+  alunos[i].login = document.getElementById("login" + i).value;
+  alunos[i].senha = document.getElementById("senha" + i).value;
+  alunos[i].turma = document.getElementById("turma" + i).value;
+  alunos[i].saldo = parseInt(document.getElementById("saldo" + i).value) || 0;
+  
+  scheduleAutoSave();
+  listarAlunos();
+  alert('Dados salvos!');
+}
+
+function excluirAluno(i) {
+  if (confirm(`Tem certeza que deseja excluir ${alunos[i].nome}?`)) {
+    alunos.splice(i, 1);
+    scheduleAutoSave();
+    listarAlunos();
+  }
+}
+
+function verExtrato(i) {
+  let aluno = alunos[i];
+  let extratoHTML = "📜 EXTRATO\n\n";
+  let saldo = 0;
+  
+  aluno.extrato.forEach(e => {
+    saldo += e.valor;
+    let data = e.data ? new Date(e.data).toLocaleDateString() : 'Sem data';
+    extratoHTML += `${data} - ${e.descricao}\n`;
+    extratoHTML += `Valor: ${e.valor > 0 ? '+' : ''}${e.valor} | Saldo: ${saldo}\n\n`;
+  });
+  
+  alert(extratoHTML);
+}
+
+function listarAlunos() {
+  let html = "";
+  
+  alunos.forEach((a, i) => {
+    html += `
+      <tr>
+        <td>
+          <img src="${a.foto}" width="40" height="40" style="object-fit:cover; border-radius:6px; cursor:pointer;" onclick="abrirModalEditarFotoProf(${i})" title="Clique para editar foto">
+          <button class="foto-edit-btn" onclick="abrirModalEditarFotoProf(${i})">📷</button>
+        </td>
+        <td><input id="nome${i}" value="${a.nome.replace(/"/g, '&quot;')}"></td>
+        <td><input id="login${i}" value="${a.login}"></td>
+        <td><input id="senha${i}" value="${a.senha}"></td>
+        <td><input id="turma${i}" value="${a.turma}"></td>
+        <td><input id="saldo${i}" value="${a.saldo}"></td>
+        <td><button onclick="verExtrato(${i})" style="background-color: #3498db;">📋</button></td>
+        <td>
+          <button onclick="salvarEdicao(${i})" style="background-color: #27ae60;">💾</button>
+          <button onclick="excluirAluno(${i})" style="background-color: #e74c3c;">🗑️</button>
+        </td>
+      </tr>
+    `;
+  });
+  
+  document.getElementById('listaAlunos').innerHTML = html;
+  atualizarEstatisticas();
+}
+
+function atualizarEstatisticas() {
+  document.getElementById('totalAlunos').textContent = alunos.length;
+  let turmas = new Set(alunos.map(a => a.turma));
+  document.getElementById('totalTurmas').textContent = turmas.size;
+  let saldoTotal = alunos.reduce((acc, a) => acc + (a.saldo || 0), 0);
+  document.getElementById('saldoTotal').textContent = saldoTotal;
+  let media = alunos.length > 0 ? Math.round(saldoTotal / alunos.length) : 0;
+  document.getElementById('mediaSaldo').textContent = media;
+}
+
+function exportarRelatorio() {
+  let relatorio = "📊 RELATÓRIO GERAL\n\n";
+  relatorio += `Data: ${new Date().toLocaleString()}\n`;
+  relatorio += `Total de Alunos: ${alunos.length}\n`;
+  
+  let turmas = {};
+  alunos.forEach(a => {
+    if (!turmas[a.turma]) turmas[a.turma] = [];
+    turmas[a.turma].push(a);
+  });
+  
+  for (let turma in turmas) {
+    relatorio += `\n=== Turma ${turma} ===\n`;
+    relatorio += `Alunos: ${turmas[turma].length}\n`;
+    let totalTurma = turmas[turma].reduce((acc, a) => acc + (a.saldo || 0), 0);
+    relatorio += `Saldo Total: ${totalTurma}\n`;
+    relatorio += `Média: ${Math.round(totalTurma / turmas[turma].length)}\n`;
+    relatorio += "\nRanking:\n";
+    turmas[turma].sort((a, b) => b.saldo - a.saldo).forEach((a, idx) => {
+      relatorio += `${idx + 1}º - ${a.nome}: ${a.saldo} pts\n`;
+    });
+  }
+  
+  let blob = new Blob([relatorio], {type: "text/plain"});
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `relatorio_${new Date().toISOString().slice(0,10)}.txt`;
+  link.click();
+}
+
+function recarregarLista() {
+  listarAlunos();
+  alert('Lista atualizada!');
+}
+
+function importarDados() {
+  let file = document.getElementById('arquivoImportar').files[0];
+  if (!file) {
+    alert('Selecione um arquivo!');
+    return;
+  }
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      let dados = JSON.parse(e.target.result);
+      if (Array.isArray(dados)) {
+        alunos = dados;
+        autoSave();
+        listarAlunos();
+        fecharModal('modalImportar');
+        alert(`${alunos.length} alunos importados com sucesso!`);
+      } else {
+        alert('Arquivo inválido!');
+      }
+    } catch (error) {
+      alert('Erro ao importar arquivo!');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportarJSON() {
+  let dados = JSON.stringify(alunos, null, 2);
+  let blob = new Blob([dados], {type: "application/json"});
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `backup_${new Date().toISOString().slice(0,10)}.json`;
+  link.click();
+}
+
+function limparStorage() {
+  if (confirm('⚠️ Isso apagará TODOS os dados! Tem certeza?')) {
+    alunos = [];
+    localStorage.clear();
+    sessionStorage.clear();
+    carregarDados();
+    listarAlunos();
+    alert('Dados limpos!');
+  }
+}
+
+function calcularRanking(aluno) {
+  let alunosTurma = alunos.filter(a => a.turma === aluno.turma);
+  alunosTurma.sort((a, b) => b.saldo - a.saldo);
+  let posicao = alunosTurma.findIndex(a => a.login === aluno.login) + 1;
+  return { posicao, total: alunosTurma.length };
+}
+
+function entrar() {
+  let u = document.getElementById('usuario').value;
+  let s = document.getElementById('senha').value;
+
+  if (u === admin.usuario && s === admin.senha) {
+    document.getElementById('login').style.display = "none";
+    document.getElementById('painelProfessor').style.display = "block";
+    listarAlunos();
+    return;
+  }
+
+  let aluno = alunos.find(a => a.login === u && a.senha === s);
+
+  if (aluno) {
+    mostrarAluno(aluno);
+  } else {
+    alert("Usuário ou senha inválidos!");
+  }
+}
+
+function mostrarAluno(aluno) {
+  alunoAtual = aluno;
+  document.getElementById('login').style.display = "none";
+  document.getElementById('alunoPainel').style.display = "block";
+
+  document.getElementById('nomeView').innerText = aluno.nome;
+  document.getElementById('turmaView').innerText = aluno.turma;
+  document.getElementById('saldoView').innerText = aluno.saldo;
+  document.getElementById('fotoView').src = aluno.foto;
+
+  let ranking = calcularRanking(aluno);
+  document.getElementById('posicaoRanking').innerText = ranking.posicao;
+  document.querySelector("#totalAlunosTurma span").innerText = ranking.total;
+
+  let ganhos = 0;
+  let usados = 0;
+  let saldo = 0;
+  let html = "";
+
+  if (aluno.extrato && aluno.extrato.length > 0) {
+    aluno.extrato.forEach(e => {
+      saldo += e.valor;
+      if (e.valor > 0) ganhos += e.valor;
+      if (e.valor < 0) usados += Math.abs(e.valor);
+      let cor = e.valor > 0 ? "green" : "red";
+      let data = e.data ? new Date(e.data).toLocaleDateString() : new Date().toLocaleDateString();
+      html += `
+        <tr>
+          <td>${data}</td>
+          <td>${e.descricao}</td>
+          <td style="color:${cor}">${e.valor > 0 ? '+' : ''}${e.valor}</td>
+          <td>${saldo}</td>
+        </tr>
+      `;
+    });
+  }
+
+  document.getElementById('extratoView').innerHTML = html;
+  document.getElementById('creditosGanhos').innerText = ganhos;
+  document.getElementById('creditosUsados').innerText = usados;
+}
+
+function logout() {
+  location.reload();
+}
+
+document.addEventListener('input', function(e) {
+  if (e.target.id && (e.target.id.startsWith('nome') || 
+      e.target.id.startsWith('login') ||
+      e.target.id.startsWith('senha') || 
+      e.target.id.startsWith('turma') || 
+      e.target.id.startsWith('saldo'))) {
+    scheduleAutoSave();
+  }
+});
+
+window.addEventListener('beforeunload', function() {
+  autoSave();
+});
+
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'hidden') {
+    autoSave();
+  }
+});
+
+setInterval(() => {
+  if (document.getElementById('painelProfessor').style.display === 'block') {
+    listarAlunos();
+  }
+}, 30000);
+
+console.log('✅ Student Bank PWA carregado!');
+</script>
+
+</body>
+</html>
